@@ -17,7 +17,7 @@ interface Item {
 
 /** Note editor with autosave when leaving the screen. */
 export default function NoteEditor() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, category } = useLocalSearchParams<{ id: string; category?: string }>();
   const { colors: c } = useApp();
   const [noteId, setNoteId] = useState<number | null>(id === 'new' ? null : Number(id));
   const [loaded, setLoaded] = useState(id === 'new');
@@ -26,7 +26,7 @@ export default function NoteEditor() {
   const [isChecklist, setIsChecklist] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [favorite, setFavorite] = useState(false);
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(category ? Number(category) : null);
   const [items, setItems] = useState<Item[]>([]);
   const [newItem, setNewItem] = useState('');
   const [updatedAt, setUpdatedAt] = useState<number | null>(null);

@@ -6,7 +6,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useColorScheme } from 'react-native';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, Settings } from '@/db/settings';
 import { subscribe } from '@/db/bus';
-import { getPalette, ThemeColors } from './palettes';
+import { getPalette, resolvePaletteId, ThemeColors } from './palettes';
 
 interface AppContextValue {
   settings: Settings;
@@ -44,8 +44,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<AppContextValue>(() => {
     const dark = settings.themeMode === 'system' ? scheme === 'dark' : settings.themeMode === 'dark';
-    // Pro palettes fall back to the free palette if the entitlement is missing.
-    const palette = getPalette(settings.isPro ? settings.palette : 'calm');
+    // Pro palettes fall back to the default palette if the entitlement is missing.
+    const palette = getPalette(resolvePaletteId(settings.palette, settings.isPro));
     return { settings, ready, update, colors: dark ? palette.dark : palette.light, dark, isPro: settings.isPro };
   }, [settings, ready, update, scheme]);
 

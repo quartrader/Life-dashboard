@@ -7,10 +7,8 @@ import { useQuery } from '@/hooks/useQuery';
 import { listCategories } from '@/db/categories';
 import type { Category, EventOccurrence, Task } from '@/db/types';
 import { setTaskCompleted, rescheduleTask, deleteTask } from '@/db/tasks';
-import { setLog, HabitWithStats } from '@/db/habits';
 import { formatRelativeDate, formatTime, timeOf, todayISO, addDays } from '@/lib/dates';
-import { parseSchedule, describeSchedule, weekProgress } from '@/lib/habitSchedule';
-import { Check, Row, T, Dot, haptic, radius, space } from './ui';
+import { Check, Row, T, Dot, haptic, space } from './ui';
 import { PRIORITIES } from './pickers';
 
 export function useCategoryMap() {
@@ -124,44 +122,3 @@ export function EventRow({ occ, cats, showDate }: { occ: EventOccurrence; cats: 
 }
 
 /** Small habit card for the dashboard grid / habit list. Tap toggles today; long-press opens. */
-export function HabitTile({ item, width, today }: { item: HabitWithStats; width: number; today: string }) {
-  const c = useColors();
-  const { settings } = useApp();
-  const { habit, stats, todayStatus } = item;
-  const sched = parseSchedule(habit.schedule);
-  const done = todayStatus === 'done';
-  const wp = sched.type === 'weekly' ? weekProgress(sched.times, item.doneDates, today, settings.weekStartsOn) : null;
-  return (
-    <Pressable
-      onPress={() => {
-        haptic(done ? 'light' : 'success');
-        setLog(habit.id, today, done ? null : 'done');
-      }}
-      onLongPress={() => router.push(`/habit/${habit.id}`)}
-      accessibilityLabel={`${habit.name}, ${done ? 'done today' : 'not done today'}. Long press for details.`}
-      style={({ pressed }) => ({
-        width,
-        padding: 14,
-        borderRadius: radius.lg,
-        backgroundColor: done ? habit.color : c.surface,
-        borderWidth: 1,
-        borderColor: done ? habit.color : c.border,
-        transform: [{ scale: pressed ? 0.97 : 1 }],
-      })}
-    >
-      <Row style={{ justifyContent: 'space-between' }}>
-        <View style={{ width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: done ? 'rgba(255,255,255,0.22)' : habit.color + '22' }}>
-          <Ionicons name={habit.icon as any} size={18} color={done ? '#fff' : habit.color} />
-        </View>
-        <Ionicons name={done ? 'checkmark-circle' : todayStatus === 'skipped' ? 'remove-circle-outline' : 'ellipse-outline'} size={22} color={done ? '#fff' : c.textFaint} />
-      </Row>
-      <T variant="label" numberOfLines={1} color={done ? '#fff' : c.text} style={{ marginTop: 10 }}>
-        {habit.name}
-      </T>
-      <T variant="caption" color={done ? 'rgba(255,255,255,0.85)' : c.textMuted} numberOfLines={1}>
-        {wp ? `${wp.count}/${wp.target} this week` : describeSchedule(sched)}
-        {stats.currentStreak > 0 ? ` · ${stats.currentStreak}${stats.streakUnit === 'weeks' ? 'w' : 'd'} streak` : ''}
-      </T>
-    </Pressable>
-  );
-}

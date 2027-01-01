@@ -3,7 +3,7 @@
  * write; screens subscribe through useQuery and re-run their query. This keeps
  * every widget in sync without a global store.
  */
-export type Topic = 'tasks' | 'events' | 'habits' | 'goals' | 'notes' | 'documents' | 'categories' | 'settings' | 'all';
+export type Topic = 'tasks' | 'events' | 'habits' | 'goals' | 'notes' | 'documents' | 'categories' | 'metrics' | 'settings' | 'all';
 
 type Listener = (topics: Set<Topic>) => void;
 const listeners = new Set<Listener>();

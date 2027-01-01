@@ -9,12 +9,15 @@ export interface DashboardWidgetPref {
 }
 
 export type WidgetId =
-  | 'progress'
+  | 'stats'
   | 'agenda'
-  | 'tasks'
+  | 'thisweek'
   | 'habits'
-  | 'reminders'
   | 'goals'
+  | 'banner'
+  | 'progress'
+  | 'tasks'
+  | 'reminders'
   | 'summary'
   // Pro widgets
   | 'week'
@@ -32,7 +35,13 @@ export interface Settings {
   notificationsEnabled: boolean;
   /** Reminder time for tasks/documents without a time, "HH:mm" */
   defaultReminderTime: string;
-  dashboard: DashboardWidgetPref[];
+  /** Home sections in order. (Replaces the pre-redesign 'dashboard' key, which is ignored.) */
+  homeLayout: DashboardWidgetPref[];
+  /** Daily calorie target shown on the home screen; null until the user sets one. */
+  calorieTarget: number | null;
+  weightUnit: 'kg' | 'lb';
+  /** File name of the profile photo inside the app's document folder. */
+  avatarFile: string | null;
   isPro: boolean;
   tipsDismissed: string[];
   lastBackupAt: number | null;
@@ -42,13 +51,16 @@ export interface Settings {
 export const PRO_WIDGETS: WidgetId[] = ['week', 'notes', 'focus', 'streaks'];
 
 export const DEFAULT_DASHBOARD: DashboardWidgetPref[] = [
-  { id: 'progress', visible: true },
+  { id: 'stats', visible: true },
   { id: 'agenda', visible: true },
-  { id: 'tasks', visible: true },
+  { id: 'thisweek', visible: true },
   { id: 'habits', visible: true },
-  { id: 'reminders', visible: true },
   { id: 'goals', visible: true },
-  { id: 'summary', visible: true },
+  { id: 'banner', visible: true },
+  { id: 'progress', visible: false },
+  { id: 'tasks', visible: false },
+  { id: 'reminders', visible: false },
+  { id: 'summary', visible: false },
   { id: 'week', visible: false },
   { id: 'notes', visible: false },
   { id: 'focus', visible: false },
@@ -58,13 +70,16 @@ export const DEFAULT_DASHBOARD: DashboardWidgetPref[] = [
 export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   userName: '',
-  themeMode: 'system',
-  palette: 'calm',
+  themeMode: 'dark',
+  palette: 'midnight',
   weekStartsOn: 1,
   use24h: false,
   notificationsEnabled: true,
   defaultReminderTime: '09:00',
-  dashboard: DEFAULT_DASHBOARD,
+  homeLayout: DEFAULT_DASHBOARD,
+  calorieTarget: null,
+  weightUnit: 'kg',
+  avatarFile: null,
   isPro: false,
   tipsDismissed: [],
   lastBackupAt: null,
@@ -89,7 +104,7 @@ export async function loadSettings(): Promise<Settings> {
       s[r.key] = JSON.parse(r.value);
     } catch {}
   }
-  s.dashboard = normaliseDashboard(s.dashboard);
+  s.homeLayout = normaliseDashboard(s.homeLayout);
   return s as Settings;
 }
 

@@ -24,7 +24,7 @@ const SUGGESTIONS = [
 type SchedType = HabitSchedule['type'];
 
 export default function HabitEditor() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, category } = useLocalSearchParams<{ id: string; category?: string }>();
   const isNew = id === 'new';
   const { colors: c, isPro } = useApp();
   const [loaded, setLoaded] = useState(isNew);
@@ -32,7 +32,7 @@ export default function HabitEditor() {
   const [description, setDescription] = useState('');
   const [icon, setIcon] = useState('leaf');
   const [color, setColor] = useState(SWATCHES[0]);
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(category ? Number(category) : null);
   const [goalId, setGoalId] = useState<number | null>(null);
   const [type, setType] = useState<SchedType>('daily');
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);

@@ -81,7 +81,17 @@ function make(id: string, name: string, pro: boolean, accentLight: string, accen
   };
 }
 
+const midnight = make('midnight', 'Midnight', false, '#2F8F8A', '#6CC5C0', '#E6F1F0', '#10201F', '#F6F7F8', '#000000');
+midnight.dark = { ...midnight.dark, surface: '#070809', surfaceAlt: '#17191C', border: 'rgba(255,255,255,0.2)', text: '#F4F5F6', textMuted: '#A4A9AE', textFaint: '#737A80' };
+
+/** Accents of the home screen cards, tuned for both the black and the light background. */
+export const ACCENTS = {
+  dark: { blue: '#7FA6F0', teal: '#6CC5C0', amber: '#E5AE5A', purple: '#A892EA', green: '#9CC58A' },
+  light: { blue: '#3E68BE', teal: '#237C77', amber: '#9A6614', purple: '#6C54B8', green: '#4C7A39' },
+};
+
 export const PALETTES: Palette[] = [
+  midnight,
   make('calm', 'Calm Sage', false, '#5B7B6F', '#8DB5A5', '#E8EFEB', '#22302B', '#F5F3EE', '#111513'),
   make('ocean', 'Ocean', true, '#3F6E8C', '#7FB0D0', '#E3EDF3', '#1E2B34', '#F2F5F7', '#0F1418'),
   make('sand', 'Desert Sand', true, '#A0703F', '#D7A574', '#F4EADF', '#33281E', '#F8F4EE', '#15120F'),
@@ -92,6 +102,12 @@ export const PALETTES: Palette[] = [
 
 export function getPalette(id: string): Palette {
   return PALETTES.find((p) => p.id === id) ?? PALETTES[0];
+}
+
+/** The palette actually in use: Pro palettes need the entitlement. */
+export function resolvePaletteId(id: string, isPro: boolean): string {
+  const p = getPalette(id);
+  return p.pro && !isPro ? PALETTES[0].id : p.id;
 }
 
 /** Colors offered when creating habits/categories. */

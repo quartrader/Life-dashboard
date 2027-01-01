@@ -16,6 +16,23 @@ export interface Migration {
   optional?: boolean;
 }
 
+/**
+ * Gives pre-v3 categories their side-menu slot. Only default names are matched,
+ * so areas the user renamed stay theirs. No-op on an empty table (fresh
+ * installs are seeded with slugs). Also run after restoring a pre-v3 backup.
+ */
+export const ASSIGN_AREAS_SQL = `
+UPDATE categories SET slug = 'family' WHERE slug IS NULL AND id = (SELECT MIN(id) FROM categories WHERE name = 'Family');
+UPDATE categories SET slug = 'work' WHERE slug IS NULL AND id = (SELECT MIN(id) FROM categories WHERE name = 'Work');
+UPDATE categories SET slug = 'home' WHERE slug IS NULL AND id = (SELECT MIN(id) FROM categories WHERE name = 'Home');
+UPDATE categories SET slug = 'selfcare', name = 'Self-care' WHERE slug IS NULL AND id = (SELECT MIN(id) FROM categories WHERE name IN ('Self-care','Health'));
+UPDATE categories SET slug = 'money', name = 'Money' WHERE slug IS NULL AND id = (SELECT MIN(id) FROM categories WHERE name IN ('Money','Finance'));
+UPDATE categories SET slug = 'trips' WHERE slug IS NULL AND id = (SELECT MIN(id) FROM categories WHERE name = 'Trips');
+INSERT INTO categories (name, color, icon, sort, created_at, slug)
+  SELECT 'Trips', '#5FA8B8', 'airplane', MAX(sort) + 1, CAST(strftime('%s','now') AS INTEGER) * 1000, 'trips'
+  FROM categories HAVING COUNT(*) > 0 AND SUM(CASE WHEN slug = 'trips' THEN 1 ELSE 0 END) = 0;
+`;
+
 export const MIGRATIONS: Migration[] = [
   {
     version: 1,
@@ -188,6 +205,22 @@ CREATE INDEX IF NOT EXISTS idx_documents_date ON documents(date);
     // rowid mirrors notes.id; maintained by the notes repository on every write.
     sql: `
 CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(title, body, items, tokenize='unicode61 remove_diacritics 2');
+`,
+  },
+  {
+    version: 3,
+    name: 'home screen: body metrics and side-menu areas',
+    // value units: steps = count, screen = minutes, weight = kg, calories = kcal.
+    sql: `
+CREATE TABLE IF NOT EXISTS metric_logs (
+  metric TEXT NOT NULL CHECK (metric IN ('steps','screen','weight','calories')),
+  date TEXT NOT NULL,
+  value REAL NOT NULL,
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (metric, date)
+);
+ALTER TABLE categories ADD COLUMN slug TEXT;
+${ASSIGN_AREAS_SQL}
 `,
   },
 ];
