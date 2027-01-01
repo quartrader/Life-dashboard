@@ -21,8 +21,8 @@ const today = todayISO();
 
 test('migrations create schema and seed categories', () => {
   const v = raw.prepare('PRAGMA user_version').get();
-  assert.equal(v.user_version, 2);
-  assert.equal(raw.prepare('SELECT COUNT(*) n FROM categories').get().n, 7);
+  assert.equal(v.user_version, 3);
+  assert.equal(raw.prepare('SELECT COUNT(*) n FROM categories').get().n, 8);
   assert.ok(isFtsAvailable());
   const idx = raw.prepare("SELECT name FROM sqlite_master WHERE type='index' AND name LIKE 'idx_%'").all();
   assert.ok(idx.length >= 15);

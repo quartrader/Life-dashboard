@@ -2,9 +2,12 @@ import { getDb, now } from './client';
 import { emitChange } from './bus';
 import type { Category } from './types';
 
+/** Side-menu order on the home screen. */
+export const AREA_SLUGS = ['family', 'work', 'selfcare', 'trips', 'home', 'money'];
+
 export async function listCategories() {
   const db = await getDb();
-  return db.getAllAsync<Category>('SELECT id, name, color, icon, sort FROM categories ORDER BY sort, id');
+  return db.getAllAsync<Category>('SELECT id, name, color, icon, sort, slug FROM categories ORDER BY sort, id');
 }
 
 export async function createCategory(name: string, color: string, icon = 'pricetag') {

@@ -14,7 +14,7 @@ function addHour(t: string) {
 }
 
 export default function EventEditor() {
-  const { id, date, time } = useLocalSearchParams<{ id: string; date?: string; time?: string }>();
+  const { id, date, time, category } = useLocalSearchParams<{ id: string; date?: string; time?: string; category?: string }>();
   const isNew = id === 'new';
   const { colors: c } = useApp();
   const initialTime = time ?? (() => {
@@ -30,7 +30,7 @@ export default function EventEditor() {
   const [endTime, setEndTime] = useState(addHour(initialTime));
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(category ? Number(category) : null);
   const [recurrence, setRecurrence] = useState<Recurrence | null>(null);
   const [reminder, setReminder] = useState<number | null>(isNew ? 10 : null);
   const occurrenceDate = !isNew ? date : undefined;

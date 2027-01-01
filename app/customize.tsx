@@ -7,12 +7,15 @@ import { Badge, Button, Card, IconButton, Row, Screen, SectionHeader, T, Tip, sp
 import { Switch } from 'react-native';
 
 const META: Record<WidgetId, { title: string; body: string; icon: any }> = {
+  stats: { title: 'Body & balance', body: 'Steps, screen time, weight and calories', icon: 'pulse-outline' },
+  thisweek: { title: 'This week', body: 'Tasks, events and dates through the week', icon: 'calendar-number-outline' },
+  banner: { title: 'Encouragement', body: 'A kind word at the end of the page', icon: 'sparkles-outline' },
   progress: { title: 'Daily progress', body: 'Progress ring with tasks, habits and events', icon: 'pie-chart-outline' },
-  agenda: { title: 'Agenda', body: "Today's events and timed tasks", icon: 'calendar-outline' },
+  agenda: { title: 'Today', body: "Today's events and timed tasks", icon: 'calendar-outline' },
   tasks: { title: 'Tasks due', body: 'Tasks due today and overdue', icon: 'checkmark-circle-outline' },
-  habits: { title: 'Habit cards', body: 'Tap to check in', icon: 'leaf-outline' },
+  habits: { title: 'Habit tracker', body: 'Your week at a glance, tap a dot to check in', icon: 'leaf-outline' },
   reminders: { title: 'Important reminders', body: 'Documents and dates due within 30 days', icon: 'alarm-outline' },
-  goals: { title: 'Goal progress', body: 'Your top three active goals', icon: 'flag-outline' },
+  goals: { title: 'Top 3 goals', body: 'Progress on your next three goals', icon: 'flag-outline' },
   summary: { title: 'Daily summary', body: 'A plain-language overview of your day', icon: 'reader-outline' },
   week: { title: 'Last 7 days', body: 'Tasks and habits completed per day', icon: 'bar-chart-outline' },
   notes: { title: 'Pinned notes', body: 'Quick access to pinned notes', icon: 'pin-outline' },
@@ -22,15 +25,15 @@ const META: Record<WidgetId, { title: string; body: string; icon: any }> = {
 
 export default function CustomizeDashboard() {
   const { settings, update, isPro, colors: c } = useApp();
-  const list = settings.dashboard;
+  const list = settings.homeLayout;
 
-  const setVisible = (id: WidgetId, visible: boolean) => update({ dashboard: list.map((w) => (w.id === id ? { ...w, visible } : w)) });
+  const setVisible = (id: WidgetId, visible: boolean) => update({ homeLayout: list.map((w) => (w.id === id ? { ...w, visible } : w)) });
   const move = (idx: number, dir: -1 | 1) => {
     const next = [...list];
     const j = idx + dir;
     if (j < 0 || j >= next.length) return;
     [next[idx], next[j]] = [next[j], next[idx]];
-    update({ dashboard: next });
+    update({ homeLayout: next });
   };
 
   return (
@@ -77,7 +80,7 @@ export default function CustomizeDashboard() {
           <Button title="Unlock reordering & extra widgets" variant="secondary" icon="sparkles" onPress={() => router.push('/pro')} />
         </>
       ) : null}
-      <Button title="Reset to default layout" variant="ghost" onPress={() => update({ dashboard: DEFAULT_DASHBOARD })} style={{ marginTop: space.lg }} />
+      <Button title="Reset to default layout" variant="ghost" onPress={() => update({ homeLayout: DEFAULT_DASHBOARD })} style={{ marginTop: space.lg }} />
     </Screen>
   );
 }

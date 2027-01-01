@@ -8,13 +8,14 @@
  * fall back to their defaults.
  */
 import { getDb, SCHEMA_VERSION } from '@/db/client';
+import { ASSIGN_AREAS_SQL } from '@/db/migrations';
 import { emitChange } from '@/db/bus';
 import { reindexAllNotes } from '@/db/notes';
 
 /** Order matters: parents before children (foreign keys). */
-const TABLES = ['categories', 'goals', 'milestones', 'tasks', 'subtasks', 'events', 'habits', 'habit_logs', 'notes', 'checklist_items', 'documents'] as const;
+const TABLES = ['categories', 'goals', 'milestones', 'tasks', 'subtasks', 'events', 'habits', 'habit_logs', 'notes', 'checklist_items', 'documents', 'metric_logs'] as const;
 /** Settings that belong to the device/purchase, never restored from a file. */
-const DEVICE_SETTINGS = new Set(['isPro', 'seeded', 'lastBackupAt']);
+const DEVICE_SETTINGS = new Set(['isPro', 'seeded', 'lastBackupAt', 'avatarFile']);
 
 export interface BackupFile {
   app: 'life-dashboard';
@@ -83,6 +84,7 @@ export async function restoreBackup(b: BackupFile) {
           );
         }
       }
+      if (b.schemaVersion < 3) await db.execAsync(ASSIGN_AREAS_SQL);
       for (const s of b.settings ?? []) {
         if (DEVICE_SETTINGS.has(s.key) || typeof s.value !== 'string') continue;
         await db.runAsync('INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)', [s.key, s.value]);
@@ -92,6 +94,6 @@ export async function restoreBackup(b: BackupFile) {
     await db.execAsync('PRAGMA foreign_keys = ON');
   }
   await reindexAllNotes();
-  emitChange('all', 'tasks', 'events', 'habits', 'goals', 'notes', 'documents', 'categories', 'settings');
+  emitChange('all', 'tasks', 'events', 'habits', 'goals', 'notes', 'documents', 'categories', 'metrics', 'settings');
 }
 

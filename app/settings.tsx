@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import Constants from 'expo-constants';
 import { Ionicons } from '@expo/vector-icons';
 import { useApp } from '@/theme/AppProvider';
-import { PALETTES } from '@/theme/palettes';
+import { PALETTES, resolvePaletteId } from '@/theme/palettes';
 import { Badge, Button, Card, Divider, Field, ListRow, Row, Screen, SectionHeader, Segmented, T, Toggle, space } from '@/components/ui';
 import { TimeField } from '@/components/pickers';
 import { getPermissionStatus, reconcileNotifications, requestPermission, sendTestNotification, cancelAllReminders } from '@/lib/notifications';
@@ -19,6 +19,7 @@ export default function SettingsScreen() {
   const { settings, update, isPro, colors: c } = useApp();
   const [perm, setPerm] = useState<string>('undetermined');
   const [name, setName] = useState(settings.userName);
+  const activePaletteId = resolvePaletteId(settings.palette, isPro);
   const [busy, setBusy] = useState<string | null>(null);
 
   useEffect(() => {
@@ -98,7 +99,7 @@ export default function SettingsScreen() {
         onPress: async () => {
           const db = await getDb();
           await db.withTransactionAsync(async () => {
-            for (const t of ['checklist_items', 'notes', 'habit_logs', 'habits', 'subtasks', 'tasks', 'events', 'milestones', 'goals', 'documents']) await db.runAsync(`DELETE FROM ${t}`);
+            for (const t of ['checklist_items', 'notes', 'habit_logs', 'habits', 'subtasks', 'tasks', 'events', 'milestones', 'goals', 'documents', 'metric_logs']) await db.runAsync(`DELETE FROM ${t}`);
           });
           try {
             await db.execAsync('DELETE FROM notes_fts');
@@ -132,7 +133,7 @@ export default function SettingsScreen() {
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {PALETTES.map((p) => {
             const locked = p.pro && !isPro;
-            const sel = (isPro ? settings.palette : 'calm') === p.id;
+            const sel = activePaletteId === p.id;
             return (
               <Pressable
                 key={p.id}

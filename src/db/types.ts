@@ -6,6 +6,8 @@ export interface Category {
   color: string;
   icon: string;
   sort: number;
+  /** Fixed side-menu slot on the home screen (see AREA_SLUGS); null for other areas. */
+  slug: string | null;
 }
 
 export type Priority = 0 | 1 | 2 | 3;

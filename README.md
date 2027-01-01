@@ -29,7 +29,7 @@ Release: `npx eas build --profile production --platform android` produces an `.a
 | Tasks, calendar, notes, important-info reminders | Unlimited habits & goals (free: 3 each) |
 | Standard dashboard (show/hide sections) | Reorder sections + Week, Focus, Streaks, Pinned-notes widgets |
 | Weekly stats, monthly activity, goal progress | 30/90-day trends, per-habit & life-area analytics, weekday pattern |
-| Calm Sage theme, light/dark | 5 additional themes |
+| Midnight and Calm Sage themes, light/dark | 5 additional themes |
 | Restore from backup | Create backups, CSV export |
 
 ## Architecture
@@ -37,12 +37,14 @@ Release: `npx eas build --profile production --platform android` produces an `.a
 ```
 app/                     expo-router screens (tabs: Today, Calendar, Tasks, Habits, More)
 src/db/migrations.ts     versioned schema (PRAGMA user_version), indexes for every list query
-src/db/*.ts              repositories (tasks, events, habits, goals, notes, documents, stats, settings)
+src/db/*.ts              repositories (tasks, events, habits, goals, notes, documents, metrics, stats, settings)
 src/db/bus.ts            change bus → useQuery re-runs affected screens/widgets
 src/lib/recurrence.ts    recurrence engine (daily/weekly/monthly/yearly, interval, until/count, exceptions)
 src/lib/habitSchedule.ts habit schedules, streaks, consistency, missed days
 src/lib/notifications.ts reconcile-based local notification scheduler
 src/lib/backupCore.ts    JSON backup / atomic restore;  backup.ts = share sheet, file picker, CSV
+src/components/home/     home screen: side menu, stat tiles, timeline, week list, habit grid
+src/features/            queries that combine several repositories (home, week list, life areas)
 src/components/          UI kit, pickers, SVG charts, month grid
 tests/                   unit + data-layer tests
 ```

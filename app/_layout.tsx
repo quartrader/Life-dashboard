@@ -74,8 +74,8 @@ export default function RootLayout() {
   }
   if (!dbReady) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#F5F3EE' }}>
-        <ActivityIndicator color="#5B7B6F" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' }}>
+        <ActivityIndicator color="#6CC5C0" />
       </View>
     );
   }

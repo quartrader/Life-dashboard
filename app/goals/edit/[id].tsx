@@ -17,14 +17,14 @@ interface MsDraft {
 }
 
 export default function GoalEditor() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, category } = useLocalSearchParams<{ id: string; category?: string }>();
   const isNew = id === 'new';
   const { colors: c, isPro } = useApp();
   const [loaded, setLoaded] = useState(isNew);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [horizon, setHorizon] = useState<GoalHorizon>('short');
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(category ? Number(category) : null);
   const [target, setTarget] = useState<string | null>(null);
   const [mode, setMode] = useState<GoalProgressMode>('milestones');
   const [manual, setManual] = useState(0);

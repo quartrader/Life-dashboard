@@ -5,16 +5,20 @@ import { listGoals } from '@/db/goals';
 import { listUpcomingDocuments } from '@/db/documents';
 import { listNotes } from '@/db/notes';
 import { periodStats } from '@/db/stats';
+import { loadMetricSummaries } from '@/db/metrics';
+import { loadWeek } from './week';
 import { ISODate, addDays } from '@/lib/dates';
 import { isScheduledOn, parseSchedule } from '@/lib/habitSchedule';
 
 export async function loadToday(today: ISODate, weekStartsOn: number, withExtras: boolean) {
-  const [tasks, events, habits, goals, docs] = await Promise.all([
+  const [tasks, events, habits, goals, docs, metrics, weekItems] = await Promise.all([
     listTasksForDay(today),
     listOccurrencesOn(today),
     listHabitsWithStats(weekStartsOn, today),
     listGoals('active'),
     listUpcomingDocuments(30),
+    loadMetricSummaries(today, weekStartsOn),
+    loadWeek(today, weekStartsOn),
   ]);
   const todaysHabits = habits.filter((h) => {
     const s = parseSchedule(h.habit.schedule);
@@ -46,6 +50,8 @@ export async function loadToday(today: ISODate, weekStartsOn: number, withExtras
     habitsDone,
     goals,
     docs,
+    metrics,
+    weekItems,
     progress,
     total,
     completed: doneTasks.length + habitsDone,

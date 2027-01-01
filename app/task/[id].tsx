@@ -20,14 +20,14 @@ interface SubDraft {
 }
 
 export default function TaskEditor() {
-  const { id, date, goal } = useLocalSearchParams<{ id: string; date?: string; goal?: string }>();
+  const { id, date, goal, category } = useLocalSearchParams<{ id: string; date?: string; goal?: string; category?: string }>();
   const isNew = id === 'new';
   const { colors: c, settings } = useApp();
   const [loaded, setLoaded] = useState(isNew);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [priority, setPriority] = useState<Priority>(0);
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(category ? Number(category) : null);
   const [goalId, setGoalId] = useState<number | null>(goal ? Number(goal) : null);
   const [dueDate, setDueDate] = useState<string | null>(date ?? null);
   const [dueTime, setDueTime] = useState<string | null>(null);
